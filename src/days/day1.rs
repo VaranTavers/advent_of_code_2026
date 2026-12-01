@@ -3,39 +3,53 @@ use std::{
     io::{BufRead, BufReader},
 };
 
-pub fn process_input(reader: BufReader<File>) -> impl Iterator<Item = i64> {
-    reader.lines().map_while(Result::ok).map(|x| {
-        let vals = x.split_at(1);
-        let moves = vals.1.parse::<i64>().expect("Should have been a number");
-        if vals.0.chars().collect::<Vec<char>>()[0] == 'L' {
-            return -moves;
+pub fn process_input(reader: BufReader<File>) -> [i64; 1000] {
+    let mut f_t = [0; 1000];
+
+    for v in reader.lines().map_while(Result::ok) {
+        if let Ok(id) = v.parse::<usize>() {
+            f_t[id] += 1;
         }
-        moves
-    })
+    }
+
+    f_t
 }
 
 pub fn solution(reader: BufReader<File>) -> i64 {
-    let values = process_input(reader).fold((50, 0), |acc, next_rot| {
-        let new_pos = (acc.0 + next_rot % 100 + 100) % 100;
-        if new_pos == 0 {
-            return (new_pos, acc.1 + 1);
-        }
-        (new_pos, acc.1)
-    });
+    let f_t = process_input(reader);
 
-    values.1
+    let mut f_t_s = f_t.clone();
+    f_t_s.sort();
+
+    let mut s = 1;
+
+    for (i, v) in f_t.iter().enumerate() {
+        if *v == f_t_s[999] || *v == f_t_s[998] || *v == f_t_s[997] {
+            s *= i;
+        }
+    }
+
+    s as i64
 }
 
 pub fn solution2(reader: BufReader<File>) -> i64 {
-    let values = process_input(reader).fold((50, 0), |acc, next_rot| {
-        let new_pos = (acc.0 + next_rot % 100 + 100) % 100;
-        //println!("{} -> {}", acc.0, new_pos);
-        let d = acc.0 + next_rot;
-        if d <= 0 && acc.0 != 0 {
-            return (new_pos, acc.1 + d.abs() / 100 + 1);
-        }
-        (new_pos, acc.1 + d.abs() / 100)
-    });
+    let f_t = process_input(reader);
 
-    values.1
+    let mut f_t_s = f_t.clone();
+    f_t_s.sort();
+
+    let mut s = 1;
+
+    let mut min_ind = 0;
+    while f_t_s[min_ind] == 0 {
+        min_ind += 1;
+    }
+
+    for (i, v) in f_t.iter().enumerate() {
+        if *v == f_t_s[min_ind] || *v == f_t_s[min_ind + 1] || *v == f_t_s[min_ind + 2] {
+            s *= i;
+        }
+    }
+
+    s as i64
 }

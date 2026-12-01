@@ -3,13 +3,13 @@ use std::{
     io::{self, BufReader},
 };
 
-use crate::days::{day1, day10, day11, day12, day2, day3, day4, day5, day6, day7, day8, day9};
+use crate::days::day1;
 extern crate helper_lib;
 mod days;
 
 fn main() -> Result<(), io::Error> {
-    let day = 12;
-    let part = 1;
+    let day = 1;
+    let part = 2;
 
     let f = File::open(format!("inputs/input{day}.txt"))?;
     let reader = BufReader::new(f);
@@ -19,7 +19,7 @@ fn main() -> Result<(), io::Error> {
         1 => {
             match day {
                 1 => println!("{}", day1::solution(reader)),
-                2 => println!("{}", day2::solution(reader)),
+                /*2 => println!("{}", day2::solution(reader)),
                 3 => println!("{}", day3::solution(reader)),
                 4 => println!("{}", day4::solution(reader)),
                 5 => println!("{}", day5::solution(reader)),
@@ -29,14 +29,14 @@ fn main() -> Result<(), io::Error> {
                 9 => println!("{}", day9::solution(reader)),
                 10 => println!("{}", day10::solution(reader)),
                 11 => println!("{}", day11::solution(reader)),
-                12 => println!("{}", day12::solution(reader)),
+                12 => println!("{}", day12::solution(reader)),*/
                 _ => println!("What?"),
             };
         }
         _ => {
             match day {
                 1 => println!("{}", day1::solution2(reader)),
-                2 => println!("{}", day2::solution2(reader)),
+                /*2 => println!("{}", day2::solution2(reader)),
                 3 => println!("{}", day3::solution2(reader)),
                 4 => println!("{}", day4::solution2(reader)),
                 5 => println!("{}", day5::solution2(reader)),
@@ -46,7 +46,7 @@ fn main() -> Result<(), io::Error> {
                 9 => println!("{}", day9::solution2(reader)),
                 10 => println!("{}", day10::solution2(reader)),
                 11 => println!("{}", day11::solution2(reader)),
-                12 => println!("{}", day12::solution2(reader)),
+                12 => println!("{}", day12::solution2(reader)),*/
                 _ => println!("What?"),
             };
         }
