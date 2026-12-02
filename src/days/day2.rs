@@ -7,9 +7,9 @@ static FIELDS: &str = "roygbv";
 
 pub fn calculate_dist(pos: usize, new_pos: usize) -> usize {
     if pos < new_pos {
-        return new_pos - pos;
+        new_pos - pos
     } else {
-        return FIELDS.len() + new_pos - pos;
+        FIELDS.len() + new_pos - pos
     }
 }
 
@@ -26,7 +26,7 @@ pub fn solution(mut reader: BufReader<File>) -> i64 {
     let mut pos = 0;
     let mut dist = 0;
 
-    for val in prog_mod.iter() {
+    for val in &prog_mod {
         dist += calculate_dist(pos, *val);
         pos = *val;
     }

@@ -31,7 +31,7 @@ fn main() -> Result<(), io::Error> {
                 11 => println!("{}", day11::solution(reader)),
                 12 => println!("{}", day12::solution(reader)),*/
                 _ => println!("What?"),
-            };
+            }
         }
         _ => {
             match day {
@@ -48,9 +48,9 @@ fn main() -> Result<(), io::Error> {
                 11 => println!("{}", day11::solution2(reader)),
                 12 => println!("{}", day12::solution2(reader)),*/
                 _ => println!("What?"),
-            };
+            }
         }
-    };
+    }
 
     Ok(())
 }
