@@ -5,16 +5,12 @@ use std::{
 
 static FIELDS: &str = "roygbv";
 
-pub fn process_input(reader: BufReader<File>) -> [i64; 1000] {
-    let mut f_t = [0; 1000];
-
-    for v in reader.lines().map_while(Result::ok) {
-        if let Ok(id) = v.parse::<usize>() {
-            f_t[id] += 1;
-        }
+pub fn calculate_dist(pos: usize, new_pos: usize) -> usize {
+    if pos < new_pos {
+        return new_pos - pos;
+    } else {
+        return FIELDS.len() + new_pos - pos;
     }
-
-    f_t
 }
 
 pub fn solution(mut reader: BufReader<File>) -> i64 {
@@ -31,11 +27,7 @@ pub fn solution(mut reader: BufReader<File>) -> i64 {
     let mut dist = 0;
 
     for val in prog_mod.iter() {
-        if pos < *val {
-            dist += *val - pos;
-        } else {
-            dist += FIELDS.len() + *val - pos;
-        }
+        dist += calculate_dist(pos, *val);
         pos = *val;
     }
 
@@ -57,7 +49,6 @@ pub fn solution2(mut reader: BufReader<File>) -> i64 {
     let mut last_good;
 
     loop {
-        println!("{val} {}", vals[val]);
         dist += vals[val] * FIELDS.len();
         last_good = val;
         loop {
@@ -69,11 +60,7 @@ pub fn solution2(mut reader: BufReader<File>) -> i64 {
         if val == 0 {
             break;
         }
-        if last_good < val {
-            dist += val - last_good;
-        } else {
-            dist += FIELDS.len() + val - last_good;
-        }
+        calculate_dist(last_good, val);
         vals[val] -= 1;
     }
 
