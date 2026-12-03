@@ -58,7 +58,7 @@ impl CharMap {
 
         res
     }
-
+    #[must_use]
     pub fn size(&self) -> (usize, usize) {
         (self.map.len(), self.map[0].len())
     }
@@ -128,7 +128,7 @@ impl CharMap {
     }
 
     #[must_use]
-    pub fn iter(&self) -> CharMapIterator {
+    pub fn iter(&self) -> CharMapIterator<'_> {
         CharMapIterator::new(self)
     }
 }

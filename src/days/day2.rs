@@ -13,7 +13,7 @@ pub fn calculate_dist(pos: usize, new_pos: usize) -> usize {
     }
 }
 
-pub fn solution(mut reader: BufReader<File>) -> i64 {
+pub fn solution(mut reader: BufReader<File>) -> usize {
     let mut prog = String::new();
 
     reader.read_line(&mut prog).unwrap();
@@ -31,10 +31,10 @@ pub fn solution(mut reader: BufReader<File>) -> i64 {
         pos = *val;
     }
 
-    dist as i64
+    dist
 }
 
-pub fn solution2(mut reader: BufReader<File>) -> i64 {
+pub fn solution2(mut reader: BufReader<File>) -> usize {
     let mut prog = String::new();
 
     reader.read_line(&mut prog).unwrap();
@@ -64,5 +64,5 @@ pub fn solution2(mut reader: BufReader<File>) -> i64 {
         vals[val] -= 1;
     }
 
-    dist as i64
+    dist
 }

@@ -15,7 +15,7 @@ pub fn process_input(reader: BufReader<File>) -> [i64; 1000] {
     f_t
 }
 
-pub fn solution(reader: BufReader<File>) -> i64 {
+pub fn solution(reader: BufReader<File>) -> usize {
     let f_t = process_input(reader);
 
     let mut f_t_s = f_t;
@@ -29,10 +29,10 @@ pub fn solution(reader: BufReader<File>) -> i64 {
         }
     }
 
-    s as i64
+    s
 }
 
-pub fn solution2(reader: BufReader<File>) -> i64 {
+pub fn solution2(reader: BufReader<File>) -> usize {
     let f_t = process_input(reader);
 
     let mut f_t_s = f_t;
@@ -51,5 +51,5 @@ pub fn solution2(reader: BufReader<File>) -> i64 {
         }
     }
 
-    s as i64
+    s
 }

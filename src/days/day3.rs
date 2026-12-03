@@ -1,7 +1,4 @@
-use std::{
-    fs::File,
-    io::{BufRead, BufReader},
-};
+use std::{fs::File, io::BufReader};
 
 use helper_lib::utils::CharMap;
 
@@ -10,7 +7,7 @@ pub fn solution(reader: BufReader<File>) -> i64 {
 
     let (_, col_length) = c_map.size();
     let mut sqs = 0;
-    for (i, j, val) in c_map.into_iter() {
+    for (i, j, val) in &c_map {
         if val == '#' {
             for k in (j + 1)..col_length {
                 if let Some('#') = c_map.get((i, k)) {
@@ -33,7 +30,7 @@ pub fn solution2(reader: BufReader<File>) -> i64 {
 
     let (_, col_length) = c_map.size();
     let mut sqs = 0;
-    for (i, j, val) in c_map.into_iter() {
+    for (i, j, val) in &c_map {
         if val == '#' {
             for k in (j + 1)..col_length {
                 if let Some('#') = c_map.get((i, k)) {
