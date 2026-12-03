@@ -5,11 +5,11 @@ use helper_lib::utils::CharMap;
 pub fn solution(reader: BufReader<File>) -> i64 {
     let c_map = CharMap::parse_map(reader);
 
-    let (_, col_length) = c_map.size();
+    let (row_length, col_length) = c_map.size();
     let mut sqs = 0;
     for (i, j, val) in &c_map {
         if val == '#' {
-            for k in (j + 1)..col_length {
+            for k in (j + 1)..col_length.min(j + row_length - i) {
                 if let Some('#') = c_map.get((i, k)) {
                     let dist = k - j;
                     if let Some('#') = c_map.get((i + dist, j))
@@ -28,11 +28,11 @@ pub fn solution(reader: BufReader<File>) -> i64 {
 pub fn solution2(reader: BufReader<File>) -> i64 {
     let c_map = CharMap::parse_map(reader);
 
-    let (_, col_length) = c_map.size();
+    let (row_length, col_length) = c_map.size();
     let mut sqs = 0;
     for (i, j, val) in &c_map {
         if val == '#' {
-            for k in (j + 1)..col_length {
+            for k in (j + 1)..col_length.min(j + row_length - i) {
                 if let Some('#') = c_map.get((i, k)) {
                     let dist = k - j;
                     if let Some('#') = c_map.get((i + dist, j))
@@ -44,7 +44,7 @@ pub fn solution2(reader: BufReader<File>) -> i64 {
             }
 
             for dist2 in 1..=j {
-                for k in (j + 1)..col_length {
+                for k in (j + 1)..col_length.min(j + row_length - i - dist2) {
                     if let Some('#') = c_map.get((i + dist2, k)) {
                         let dist = k - j;
                         if let Some('#') = c_map.get((i + dist, j - dist2))
