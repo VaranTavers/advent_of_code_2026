@@ -59,6 +59,10 @@ impl CharMap {
         res
     }
 
+    pub fn size(&self) -> (usize, usize) {
+        (self.map.len(), self.map[0].len())
+    }
+
     pub fn map_to_val<T: Copy>(&self, val: T) -> Vec<Vec<T>> {
         vec![vec![val; self.map[0].len()]; self.map.len()]
     }

@@ -60,7 +60,7 @@ pub fn solution2(mut reader: BufReader<File>) -> i64 {
         if val == 0 {
             break;
         }
-        calculate_dist(last_good, val);
+        dist += calculate_dist(last_good, val);
         vals[val] -= 1;
     }
 
