@@ -54,9 +54,7 @@ pub fn calculate_necessary_instructions(code: &str) -> usize {
     let mut in_chars: Vec<char> = Vec::new();
     let chars = code.chars().collect::<Vec<char>>();
 
-    let res = calculate_necessary_instructions_rec_naive(&chars, &mut in_chars, 0);
-
-    res
+    calculate_necessary_instructions_rec_naive(&chars, &mut in_chars, 0)
 }
 
 pub fn solution(reader: BufReader<File>) -> usize {
@@ -68,7 +66,7 @@ pub fn solution(reader: BufReader<File>) -> usize {
 }
 
 pub fn smarter_matcher(chars: &[char], in_len: usize) -> bool {
-    let mut in_chars = chars.iter().take(in_len).cloned().collect::<Vec<char>>();
+    let mut in_chars = chars.iter().take(in_len).copied().collect::<Vec<char>>();
     for (i, c) in chars.iter().enumerate() {
         if *c != '?' && in_chars[i % in_len] != '?' && in_chars[i % in_len] != *c {
             return false;
@@ -88,7 +86,7 @@ pub fn smarter_calculate_necessary_instructions(code: &str) -> usize {
         }
     }
 
-    return chars.len();
+    chars.len()
 }
 
 pub fn solution2(reader: BufReader<File>) -> usize {
