@@ -10,23 +10,21 @@ pub fn read_graph(reader: BufReader<File>) -> HashMap<usize, Vec<usize>> {
     for line in reader.lines().map_while(Result::ok) {
         let parts = line.split('-').collect::<Vec<&str>>();
 
-        let left = parts[0]
-            .parse::<usize>()
-            .expect(&format!("{} not an int", parts[0]));
+        let left = parts[0].parse::<usize>().unwrap();
         let right = parts[1]
             .split(',')
-            .map(|x| x.parse::<usize>())
+            .map(str::parse::<usize>)
             .map_while(Result::ok)
             .collect::<Vec<usize>>();
 
-        let entry_left = edges.entry(left).or_insert(Vec::new());
+        let entry_left = edges.entry(left).or_default();
 
-        for val in right.iter() {
+        for val in &right {
             entry_left.push(*val);
         }
 
-        for val in right.iter() {
-            let entry_right = edges.entry(*val).or_insert(Vec::new());
+        for val in &right {
+            let entry_right = edges.entry(*val).or_default();
 
             entry_right.push(left);
         }
@@ -45,14 +43,14 @@ pub fn remove_not_center(edges: &mut HashMap<usize, Vec<usize>>) -> usize {
     }
 
     for (_, v) in edges.iter_mut() {
-        for c in corners.iter() {
+        for c in &corners {
             if let Some(i) = v.iter().position(|x| *x == *c) {
                 v.remove(i);
             }
         }
     }
 
-    for c in corners.iter() {
+    for c in &corners {
         edges.remove(c);
     }
 
@@ -69,7 +67,7 @@ pub fn solution(reader: BufReader<File>) -> usize {
         println!("{}", edges.len());
     }
 
-    for (k, _) in edges.iter() {
+    if let Some((k, _)) = edges.iter().next() {
         return *k;
     }
 
@@ -83,7 +81,7 @@ pub fn distance_from_point(edges: &HashMap<usize, Vec<usize>>, a: usize) -> Hash
     possibilities.push_back((a, 0));
     res.insert(a, 0);
 
-    while possibilities.len() > 0 {
+    while !possibilities.is_empty() {
         let (current_i, current_d) = possibilities.pop_front().unwrap();
 
         for v in edges.get(&current_i).unwrap() {
@@ -197,12 +195,12 @@ pub fn solution2_m(reader: BufReader<File>) -> String {
 
     let points_1_2 = points_1
         .intersection(&points_2)
-        .cloned()
+        .copied()
         .collect::<HashSet<(usize, usize)>>();
 
-    for (x, y) in points_1_2.intersection(&points_3) {
+    if let Some((x, y)) = points_1_2.intersection(&points_3).next() {
         return format!("{x},{y}");
     }
 
-    "".to_string()
+    String::new()
 }
