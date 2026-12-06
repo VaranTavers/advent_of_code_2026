@@ -1,6 +1,5 @@
 use std::{
-    collections::{HashMap, VecDeque},
-    f32::consts::E,
+    collections::{HashMap, HashSet, VecDeque},
     fs::File,
     io::{BufRead, BufReader},
 };
@@ -153,11 +152,57 @@ pub fn solution2(reader: BufReader<File>) -> String {
     let x_2026 = 28;
     println!("{}", d1_2026 as i64 - (x1 as i64 - x_2026 as i64).abs());
 
-    // Legenerálni az összes d-re lévőt a három pontnak és megkeresni a közös.
+    // Legenerálni az összes d-re lévőt a három pontnak és megkeresni a közös pontokat.
 
     //println!("{:?}", edges.get(&2026));
 
     println!("28,53 by hand calculations");
 
     "28,53".to_string()
+}
+
+pub fn generate_points_dist(x1: usize, y1: usize, d: usize) -> HashSet<(usize, usize)> {
+    let mut res = HashSet::new();
+
+    for i in 0..=d {
+        res.insert((x1 + d - i, y1 + i));
+    }
+    for i in 0..=d.min(x1) {
+        res.insert((x1 - d + i, y1 + i));
+    }
+    for i in 0..=d.min(y1) {
+        res.insert((x1 + d - i, y1 - i));
+    }
+    for i in 0..=d.min(y1).min(x1) {
+        res.insert((x1 - d + i, y1 - i));
+    }
+
+    res
+}
+
+// Suggested by B. Marton
+pub fn solution2_m(reader: BufReader<File>) -> String {
+    let edges = read_graph(reader);
+    let (x1, y1) = (47, 30);
+    let (x2, y2) = (29, 59);
+    let (x3, y3) = (56, 35);
+
+    let d1_2026 = *distance_from_point(&edges, 1).get(&2026).unwrap();
+    let d2_2026 = *distance_from_point(&edges, 2).get(&2026).unwrap();
+    let d3_2026 = *distance_from_point(&edges, 3).get(&2026).unwrap();
+
+    let points_1 = generate_points_dist(x1, y1, d1_2026);
+    let points_2 = generate_points_dist(x2, y2, d2_2026);
+    let points_3 = generate_points_dist(x3, y3, d3_2026);
+
+    let points_1_2 = points_1
+        .intersection(&points_2)
+        .cloned()
+        .collect::<HashSet<(usize, usize)>>();
+
+    for (x, y) in points_1_2.intersection(&points_3) {
+        return format!("{x},{y}");
+    }
+
+    "".to_string()
 }
