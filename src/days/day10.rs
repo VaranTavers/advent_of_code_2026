@@ -3,6 +3,7 @@ use std::{
     collections::{BinaryHeap, HashMap, HashSet, VecDeque},
     fs::File,
     io::BufReader,
+    option,
 };
 
 use helper_lib::utils::{
@@ -113,13 +114,8 @@ pub fn get_dists_map(cmap: &CharMap) -> Vec<Vec<usize>> {
     res
 }
 
-pub fn get_average_dist(robots: &[(usize, usize)], dists_map: &[Vec<usize>]) -> usize {
-    let mut sum = 0;
-    for pos in robots {
-        sum += dists_map[pos.0][pos.1];
-    }
-
-    sum // / robots.len()
+pub fn get_dists(robots: &[(usize, usize)], dists_map: &[Vec<usize>]) -> Vec<usize> {
+    robots.iter().map(|(i, j)| dists_map[*i][*j]).collect()
 }
 
 pub fn run_robot_2(
@@ -132,27 +128,25 @@ pub fn run_robot_2(
 
     let poss = positions.iter().copied().collect::<Vec<(usize, usize)>>();
     options.push(Reverse((
-        get_average_dist(positions, dists_map),
+        get_dists(positions, dists_map).iter().sum(),
         0,
         poss,
         Vec::new(),
+        get_dists(positions, dists_map),
     )));
 
     let mut res = None;
 
-    while let Some(Reverse((_heur, dist, c_poss, dir_list))) = options.pop() {
+    while let Some(Reverse((_heur, dist, c_poss, dir_list, dists))) = options.pop() {
         //println!("{c_poss:?} {dist} {heur} {dir_list:?}");
-        //println!("{}", options.len());
-        if dist > 26 {
-            continue;
-        }
+        //print!("{} ", options.len());
         if let Some(old_dist) = visited.get(&c_poss) {
-            if dist >= *old_dist {
+            if dist > *old_dist {
                 continue;
             }
         }
         if let Some(best_dist) = res {
-            if dist > best_dist {
+            if dist + dists.iter().max().unwrap() - 1 > best_dist {
                 continue;
             }
         }
@@ -165,6 +159,18 @@ pub fn run_robot_2(
         {
             if res == None || res.unwrap() > dist {
                 res = Some(dist);
+                options = options
+                    .drain()
+                    .filter(|x| (x.0.1 + x.0.4.iter().max().unwrap()) < dist)
+                    .collect::<BinaryHeap<
+                        Reverse<(
+                            usize,
+                            usize,
+                            Vec<(usize, usize)>,
+                            Vec<Direction>,
+                            Vec<usize>,
+                        )>,
+                    >>();
                 println!("{res:?} {dir_list:?}");
             }
         }
@@ -176,10 +182,17 @@ pub fn run_robot_2(
                 .map(|x| move_robot_if_possible(*x, d, cmap))
                 .collect::<Vec<(usize, usize)>>();
             if new_poss != c_poss {
-                let new_heur = get_average_dist(&new_poss, dists_map) + dist;
+                let new_dists = get_dists(&new_poss, dists_map);
+
                 let mut new_dir_list = dir_list.clone();
                 new_dir_list.push(d);
-                options.push(Reverse((new_heur, dist + 1, new_poss, new_dir_list)));
+                options.push(Reverse((
+                    new_dists.iter().sum::<usize>() + dist,
+                    dist + 1,
+                    new_poss,
+                    new_dir_list,
+                    new_dists,
+                )));
             }
         }
     }
@@ -187,7 +200,7 @@ pub fn run_robot_2(
     res.unwrap()
 }
 
-// Doesn't yet completely work for the input, but it bounds it enough so that it can be trivially guessed
+// Now this can really get the answer within 2-3 working days. (between 20-30 minutes)
 pub fn solution2(reader: BufReader<File>) -> usize {
     let cmaps = CharMap::parse_maps(reader);
     println!("{}", cmaps.len());
