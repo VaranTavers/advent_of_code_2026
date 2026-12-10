@@ -1,12 +1,8 @@
-use std::{collections::VecDeque, fs::File, io::BufReader};
+use std::{fs::File, io::BufReader};
 
 use helper_lib::utils::{
     CharMap,
     Direction::{self, Bottom, Left, Right, Top},
-};
-use z3::{
-    Solver,
-    ast::{Char, Int},
 };
 
 use crate::days::day9::Status::{Blocked, Forced, Free};
@@ -519,12 +515,12 @@ pub fn match_zones_rec(
                 return Some(cmap);
             }
         } else {
-            /*println!();
-            println!("{cmap}");
-            println!("No loop main");
+            /* //println!()();
+            //println!()("{cmap}");
+            //println!()("No loop main");
             let (start_i, start_j) = zones[k - 1][0];
             if check_for_loop(&cmap, start_i, start_j) {
-                println!("loop not on main");
+                //println!()("loop not on main");
             }*/
         }
         return None;
@@ -551,7 +547,7 @@ pub fn generate_all_possibilities(
     points_to_check: &[(usize, usize)],
     cmap: &CharMap,
 ) -> Vec<CharMap> {
-    println!("Generating for: {}", points_to_check.len());
+    //println!()("Generating for: {}", points_to_check.len());
     let mut res = Vec::new();
     let (max_i, max_j) = cmap.size();
     generate_all_possibilities_rec(0, points_to_check, max_i, max_j, cmap, &mut res);
@@ -568,17 +564,17 @@ pub fn match_zones_rec_max_k(
 ) {
     if k == max_k {
         if check_for_loop(&cmap, 0, 0).is_none() {
-            println!("{} paths", results.len());
+            //println!()("{} paths", results.len());
             results.push(cmap);
         } else {
-            println!("Refused END");
+            //println!()("Refused END");
         }
         return;
     } else if k > 0 {
         for (i, j) in &zones[k - 1] {
             if check_for_loop(&cmap, *i, *j).is_some() {
                 //println!("Loop on non main");
-                println!("Refused MID");
+                //println!()("Refused MID");
                 return;
             }
         }
@@ -595,8 +591,8 @@ pub fn solution2(reader: BufReader<File>) -> usize {
 
     while solve_possible(&mut cmap) > 0 {}
 
-    println!();
-    println!("{cmap}");
+    //println!()();
+    //println!()("{cmap}");
 
     let mut old_poss_len = 10000;
 
@@ -604,7 +600,7 @@ pub fn solution2(reader: BufReader<File>) -> usize {
     let mut possibilities;
     let mut i = 0;
     loop {
-        println!("i: {i}");
+        //println!()("i: {i}");
         zones = Vec::new();
         let mut visited = cmap.clone_to_val(false);
         for (i, j, c) in cmap.iter() {
@@ -622,11 +618,11 @@ pub fn solution2(reader: BufReader<File>) -> usize {
             .collect::<Vec<Vec<CharMap>>>();
 
         /*for p in &possibilities {
-            println!("---");
+            //println!()("---");
             for cm in p {
-                println!();
-                println!();
-                println!("{cm}");
+                //println!()();
+                //println!()();
+                //println!()("{cm}");
             }
         }*/
 
@@ -649,30 +645,30 @@ pub fn solution2(reader: BufReader<File>) -> usize {
         i += 1;
     }
 
-    println!(
+    /*println!()(
         "{:?}",
         possibilities
             .iter()
             .zip(zones.iter())
             .map(|(x, y)| (x.len(), y.len()))
             .collect::<Vec<(usize, usize)>>()
-    );
+    );*/
 
     /*for (poss, zone) in possibilities.iter().zip(zones.iter()) {
-        println!();
-        println!();
-        println!();
-        println!("ZONE size {} elems: {zone:?}", zone.len());
+        //println!()();
+        //println!()();
+        //println!()();
+        //println!()("ZONE size {} elems: {zone:?}", zone.len());
         for cm in poss {
-            println!();
-            println!();
+            //println!()();
+            //println!()();
             let map_max = cm.size();
             let min_i = zone.iter().map(|x| x.0).min().unwrap().max(1) - 1;
             let max_i = zone.iter().map(|x| x.0).max().unwrap().min(map_max.0 - 2) + 1;
             let min_j = zone.iter().map(|x| x.1).min().unwrap().max(1) - 1;
             let max_j = zone.iter().map(|x| x.1).max().unwrap().min(map_max.1 - 2) + 1;
 
-            println!("{min_i} {max_i} {min_j} {max_j}");
+            //println!()("{min_i} {max_i} {min_j} {max_j}");
             for i in min_i..=max_i {
                 for j in min_j..=max_j {
                     print!("{}", cmap.get((i, j)).unwrap());
@@ -682,18 +678,18 @@ pub fn solution2(reader: BufReader<File>) -> usize {
                     print!("{}", cm.get((i, j)).unwrap());
                 }
 
-                println!();
+                //println!()();
             }
         }
     }*/
 
     /*
     if let Some(last_index) = possibilities.iter().position(|x| x.len() > 2) {
-        println!("Matching the twos");
+        //println!()("Matching the twos");
         let mut res_maps = Vec::new();
         match_zones_rec_max_k(0, last_index, &possibilities, &zones, cmap, &mut res_maps);
 
-        println!("{}", res_maps.len());
+        //println!()("{}", res_maps.len());
     }*/
 
     if let Some(cmap) = match_zones_rec(0, &possibilities, &zones, cmap) {
