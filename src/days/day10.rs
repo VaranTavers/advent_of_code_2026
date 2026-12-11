@@ -139,7 +139,7 @@ pub fn run_robot_2(
 
     while let Some(Reverse((_heur, dist, c_poss, dir_list, dists))) = options.pop() {
         //println!("{c_poss:?} {dist} {heur} {dir_list:?}");
-        //print!("{} ", options.len());
+        //println!("{} ", options.len());
         if let Some(old_dist) = visited.get(&c_poss) {
             if dist > *old_dist {
                 continue;

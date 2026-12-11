@@ -4,6 +4,8 @@ use std::{
     io::{BufRead, BufReader},
 };
 
+use crate::days::day11::Condition::{Less, More};
+
 #[derive(Debug, Eq, PartialEq, Clone, Copy)]
 pub enum Condition {
     Less(i64),
@@ -72,6 +74,128 @@ pub fn run_commands(commands: &Vec<Command>, mut acc: i64) -> i64 {
     acc
 }
 
+#[derive(PartialEq, Eq, PartialOrd, Ord, Debug, Clone, Copy)]
+pub struct Interval {
+    pub start: i64,
+    pub end: i64,
+}
+
+pub enum ReverseCommandResult {
+    Single(Interval),
+    Double(Interval, Interval),
+    None,
+}
+
+impl Interval {
+    pub fn get_length(&self) -> i64 {
+        return self.end - self.start + 1;
+    }
+
+    pub fn intersects_or_neighbor(&self, other: &Interval) -> bool {
+        return !(other.end + 1 < self.start || other.start - 1 > self.end);
+    }
+
+    pub fn combine_intersect_or_neighbor(&self, other: &Interval) -> Interval {
+        Interval {
+            start: self.start.min(other.start),
+            end: (self.end.max(other.end)),
+        }
+    }
+
+    pub fn apply_reverse_command(&self, command: &Command) -> ReverseCommandResult {
+        let new_int = if command.ctpye == '-' {
+            Interval {
+                start: command.value - self.end,
+                end: command.value - self.start,
+            }
+        } else {
+            Interval {
+                start: self.start - command.value,
+                end: self.end - command.value,
+            }
+        };
+
+        match command.cond {
+            Some(Less(x)) => {
+                if x > new_int.start && x <= new_int.end {
+                    let less_int = Interval {
+                        start: new_int.start,
+                        end: x - 1,
+                    };
+                    let more_int = Interval {
+                        start: x,
+                        end: self.end,
+                    };
+                    if less_int.get_length() < 1 && more_int.get_length() < 1 {
+                        ReverseCommandResult::None
+                    } else if more_int.get_length() < 1 {
+                        ReverseCommandResult::Single(less_int)
+                    } else if less_int.get_length() < 1 {
+                        ReverseCommandResult::Single(more_int)
+                    } else {
+                        ReverseCommandResult::Double(less_int, more_int)
+                    }
+                } else if x <= new_int.start {
+                    ReverseCommandResult::Single(*self)
+                } else {
+                    ReverseCommandResult::Single(new_int)
+                }
+            }
+            Some(More(x)) => {
+                if x >= new_int.start && x < new_int.end {
+                    let less_int = Interval {
+                        start: self.start,
+                        end: x,
+                    };
+                    let more_int = Interval {
+                        start: x + 1,
+                        end: new_int.end,
+                    };
+
+                    if less_int.get_length() < 1 && more_int.get_length() < 1 {
+                        ReverseCommandResult::None
+                    } else if more_int.get_length() < 1 {
+                        ReverseCommandResult::Single(less_int)
+                    } else if less_int.get_length() < 1 {
+                        ReverseCommandResult::Single(more_int)
+                    } else {
+                        ReverseCommandResult::Double(less_int, more_int)
+                    }
+                } else if x < new_int.start {
+                    ReverseCommandResult::Single(new_int)
+                } else {
+                    ReverseCommandResult::Single(*self)
+                }
+            }
+            None => ReverseCommandResult::Single(new_int),
+        }
+    }
+}
+
+pub fn insert_into_interval_vec(ints: &mut Vec<Interval>, val: Interval) {
+    let mut combine = false;
+    let mut index = 0;
+    for (i, int_i) in ints.iter().enumerate() {
+        if int_i.intersects_or_neighbor(&val) {
+            combine = true;
+            index = i;
+            break;
+        }
+        if int_i.start > val.end {
+            if i > 0 {
+                index = i - 1;
+            }
+            break;
+        }
+    }
+
+    if combine {
+        ints[index] = ints[index].combine_intersect_or_neighbor(&val);
+    } else {
+        ints.insert(index, val);
+    }
+}
+
 pub fn solution(reader: BufReader<File>) -> i64 {
     let commands = read_commands(reader);
 
@@ -112,7 +236,7 @@ pub fn solution2(reader: BufReader<File>) -> usize {
     for (i, c) in commands.iter().enumerate().rev() {
         res = run_command_backwards(res, c);
 
-        println!("{i}, {c:?} {}", res.len());
+        println!("{i}, {c:?} {res:?}");
         /*if i % 5 == 0 {
             let hs = res.iter().copied().collect::<HashSet<i64>>();
             res = hs.iter().copied().collect::<Vec<i64>>();
