@@ -174,13 +174,10 @@ pub fn insert_into_interval_vec(ints: &mut Vec<Interval>, val: Interval) {
             break;
         }
         if int_i.start > val.end {
-            if i > 0 {
-                index = i - 1;
-            }
             break;
         }
+        index = i + 1;
     }
-
     if combine {
         ints[index] = ints[index].combine_intersect_or_neighbor(&val);
     } else {
@@ -207,16 +204,31 @@ pub fn solution(reader: BufReader<File>) -> i64 {
 pub fn run_command_backwards(ints: Vec<Interval>, command: &Command) -> Vec<Interval> {
     let mut res = Vec::new();
 
-    for inter in ints {
-        match inter.apply_reverse_command(command) {
-            ReverseCommandResult::Single(new_int) => {
-                insert_into_interval_vec(&mut res, new_int);
+    if command.ctpye == '-' {
+        for inter in ints.iter().rev() {
+            match inter.apply_reverse_command(command) {
+                ReverseCommandResult::Single(new_int) => {
+                    insert_into_interval_vec(&mut res, new_int);
+                }
+                ReverseCommandResult::Double(new_int1, new_int2) => {
+                    insert_into_interval_vec(&mut res, new_int1);
+                    insert_into_interval_vec(&mut res, new_int2);
+                }
+                ReverseCommandResult::None => {}
             }
-            ReverseCommandResult::Double(new_int1, new_int2) => {
-                insert_into_interval_vec(&mut res, new_int1);
-                insert_into_interval_vec(&mut res, new_int2);
+        }
+    } else {
+        for inter in ints.iter() {
+            match inter.apply_reverse_command(command) {
+                ReverseCommandResult::Single(new_int) => {
+                    insert_into_interval_vec(&mut res, new_int);
+                }
+                ReverseCommandResult::Double(new_int1, new_int2) => {
+                    insert_into_interval_vec(&mut res, new_int1);
+                    insert_into_interval_vec(&mut res, new_int2);
+                }
+                ReverseCommandResult::None => {}
             }
-            ReverseCommandResult::None => {}
         }
     }
 
@@ -231,10 +243,11 @@ pub fn solution2(reader: BufReader<File>) -> i64 {
         start: 2026,
         end: 2026,
     });
-    for (i, c) in commands.iter().enumerate().rev() {
+
+    for (_i, c) in commands.iter().enumerate().rev() {
         res = run_command_backwards(res, c);
 
-        println!("{i}, {c:?} {}", res.len());
+        // println!("{i}, {c:?} {} {res:?}", res.len());
         /*if i % 5 == 0 {
             let hs = res.iter().copied().collect::<HashSet<i64>>();
             res = hs.iter().copied().collect::<Vec<i64>>();
