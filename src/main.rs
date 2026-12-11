@@ -3,12 +3,12 @@ use std::{
     io::{self, BufReader},
 };
 
-use crate::days::{day1, day2, day3, day4, day5, day6, day7, day8, day9, day10};
+use crate::days::{day1, day2, day3, day4, day5, day6, day7, day8, day9, day10, day11};
 extern crate helper_lib;
 mod days;
 
 fn main() -> Result<(), io::Error> {
-    let day = 10;
+    let day = 11;
     let part = 2;
 
     let f = File::open(format!("inputs/input{day}.txt"))?;
@@ -28,8 +28,8 @@ fn main() -> Result<(), io::Error> {
                 8 => println!("{}", day8::solution(reader)),
                 9 => println!("{}", day9::solution(reader)),
                 10 => println!("{}", day10::solution(reader)),
-                /*11 => println!("{}", day11::solution(reader)),
-                12 => println!("{}", day12::solution(reader)),*/
+                11 => println!("{}", day11::solution(reader)),
+                /*12 => println!("{}", day12::solution(reader)),*/
                 _ => println!("What?"),
             }
         }
@@ -45,8 +45,8 @@ fn main() -> Result<(), io::Error> {
                 8 => println!("{}", day8::solution2(reader)),
                 9 => println!("{}", day9::solution2(reader)),
                 10 => println!("{}", day10::solution2(reader)),
-                /*11 => println!("{}", day11::solution2(reader)),
-                12 => println!("{}", day12::solution2(reader)),*/
+                11 => println!("{}", day11::solution2(reader)),
+                /*12 => println!("{}", day12::solution2(reader)),*/
                 _ => println!("What?"),
             }
         }
