@@ -4,7 +4,10 @@ use std::{
     io::{BufRead, BufReader},
 };
 
-use crate::days::day11::Condition::{Less, More};
+use crate::days::day11::{
+    Condition::{Less, More},
+    ReverseCommandResult::Single,
+};
 
 #[derive(Debug, Eq, PartialEq, Clone, Copy)]
 pub enum Condition {
@@ -117,54 +120,43 @@ impl Interval {
 
         match command.cond {
             Some(Less(x)) => {
-                if x > new_int.start && x <= new_int.end {
-                    let less_int = Interval {
-                        start: new_int.start,
-                        end: x - 1,
-                    };
-                    let more_int = Interval {
-                        start: x,
-                        end: self.end,
-                    };
-                    if less_int.get_length() < 1 && more_int.get_length() < 1 {
-                        ReverseCommandResult::None
-                    } else if more_int.get_length() < 1 {
-                        ReverseCommandResult::Single(less_int)
-                    } else if less_int.get_length() < 1 {
-                        ReverseCommandResult::Single(more_int)
-                    } else {
-                        ReverseCommandResult::Double(less_int, more_int)
-                    }
-                } else if x <= new_int.start {
-                    ReverseCommandResult::Single(*self)
+                let less_int = Interval {
+                    start: new_int.start,
+                    end: (x - 1).min(new_int.end),
+                };
+                let more_int = Interval {
+                    start: x.max(self.start),
+                    end: self.end,
+                };
+                //println!("{less_int:?} {more_int:?}");
+                if less_int.get_length() < 1 && more_int.get_length() < 1 {
+                    ReverseCommandResult::None
+                } else if more_int.get_length() < 1 {
+                    ReverseCommandResult::Single(less_int)
+                } else if less_int.get_length() < 1 {
+                    ReverseCommandResult::Single(more_int)
                 } else {
-                    ReverseCommandResult::Single(new_int)
+                    ReverseCommandResult::Double(less_int, more_int)
                 }
             }
             Some(More(x)) => {
-                if x >= new_int.start && x < new_int.end {
-                    let less_int = Interval {
-                        start: self.start,
-                        end: x,
-                    };
-                    let more_int = Interval {
-                        start: x + 1,
-                        end: new_int.end,
-                    };
+                let less_int = Interval {
+                    start: self.start,
+                    end: x.min(self.end),
+                };
+                let more_int = Interval {
+                    start: (x + 1).max(new_int.start),
+                    end: new_int.end,
+                };
 
-                    if less_int.get_length() < 1 && more_int.get_length() < 1 {
-                        ReverseCommandResult::None
-                    } else if more_int.get_length() < 1 {
-                        ReverseCommandResult::Single(less_int)
-                    } else if less_int.get_length() < 1 {
-                        ReverseCommandResult::Single(more_int)
-                    } else {
-                        ReverseCommandResult::Double(less_int, more_int)
-                    }
-                } else if x < new_int.start {
-                    ReverseCommandResult::Single(new_int)
+                if less_int.get_length() < 1 && more_int.get_length() < 1 {
+                    ReverseCommandResult::None
+                } else if more_int.get_length() < 1 {
+                    ReverseCommandResult::Single(less_int)
+                } else if less_int.get_length() < 1 {
+                    ReverseCommandResult::Single(more_int)
                 } else {
-                    ReverseCommandResult::Single(*self)
+                    ReverseCommandResult::Double(less_int, more_int)
                 }
             }
             None => ReverseCommandResult::Single(new_int),
@@ -196,47 +188,53 @@ pub fn insert_into_interval_vec(ints: &mut Vec<Interval>, val: Interval) {
     }
 }
 
+pub fn merge_possible_intervals(ints: Vec<Interval>) -> Vec<Interval> {
+    let mut res = Vec::new();
+
+    for inter in ints {
+        insert_into_interval_vec(&mut res, inter);
+    }
+
+    res
+}
+
 pub fn solution(reader: BufReader<File>) -> i64 {
     let commands = read_commands(reader);
 
     run_commands(&commands, 2026)
 }
 
-pub fn run_command_backwards(accs: Vec<i64>, command: &Command) -> Vec<i64> {
-    let new_accs_iter = accs.iter().map(|acc| {
-        if command.ctpye == '-' {
-            command.value - acc
-        } else {
-            acc - command.value
+pub fn run_command_backwards(ints: Vec<Interval>, command: &Command) -> Vec<Interval> {
+    let mut res = Vec::new();
+
+    for inter in ints {
+        match inter.apply_reverse_command(command) {
+            ReverseCommandResult::Single(new_int) => {
+                insert_into_interval_vec(&mut res, new_int);
+            }
+            ReverseCommandResult::Double(new_int1, new_int2) => {
+                insert_into_interval_vec(&mut res, new_int1);
+                insert_into_interval_vec(&mut res, new_int2);
+            }
+            ReverseCommandResult::None => {}
         }
-    });
+    }
 
-    let mut new_accs: Vec<i64> = match command.cond {
-        Some(Condition::More(x)) => new_accs_iter.filter(|new_acc| *new_acc > x).collect(),
-        Some(Condition::Less(x)) => new_accs_iter.filter(|new_acc| *new_acc < x).collect(),
-        _ => new_accs_iter.collect(),
-    };
-
-    let mut old_accs: Vec<i64> = match command.cond {
-        Some(Condition::More(x)) => accs.iter().filter(|acc| **acc <= x).copied().collect(),
-        Some(Condition::Less(x)) => accs.iter().filter(|acc| **acc >= x).copied().collect(),
-        _ => vec![],
-    };
-
-    new_accs.append(&mut old_accs);
-
-    new_accs
+    res
 }
 
-pub fn solution2(reader: BufReader<File>) -> usize {
+pub fn solution2(reader: BufReader<File>) -> i64 {
     let commands = read_commands(reader);
-    let mut res: Vec<i64> = Vec::new();
+    let mut res: Vec<Interval> = Vec::new();
 
-    res.push(2026);
+    res.push(Interval {
+        start: 2026,
+        end: 2026,
+    });
     for (i, c) in commands.iter().enumerate().rev() {
         res = run_command_backwards(res, c);
 
-        println!("{i}, {c:?} {res:?}");
+        println!("{i}, {c:?} {}", res.len());
         /*if i % 5 == 0 {
             let hs = res.iter().copied().collect::<HashSet<i64>>();
             res = hs.iter().copied().collect::<Vec<i64>>();
@@ -244,6 +242,6 @@ pub fn solution2(reader: BufReader<File>) -> usize {
         }*/
     }
 
-    res.len()
+    res.iter().map(|i| i.get_length()).sum()
     //(2 as u128).pow(commands.iter().filter(|x| x.cond.is_some()).count() as u32)
 }
