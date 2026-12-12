@@ -15,7 +15,7 @@ pub enum Status {
 }
 
 pub fn check_status(c: Option<char>, dir: Direction) -> Status {
-    if c == None || c == Some('#') {
+    if c.is_none() || c == Some('#') {
         return Blocked;
     }
 
@@ -172,10 +172,7 @@ pub fn apply_move(
     c: char,
 ) -> Option<(usize, usize, Direction)> {
     match c {
-        '|' => {
-            (i, j) = d.move_to((i, j))?;
-        }
-        '-' => {
+        '|' | '-' => {
             (i, j) = d.move_to((i, j))?;
         }
 
@@ -401,7 +398,7 @@ pub fn generate_all_possibilities_rec(
     //println!("{k}");
     if k > 0 {
         let (oi, oj) = points_to_check[k - 1];
-        if check_for_loop(&cmap, oi, oj).is_some() {
+        if check_for_loop(cmap, oi, oj).is_some() {
             //println!("Loop");
             //println!("{cmap}");
             return;
@@ -533,7 +530,7 @@ pub fn match_zones_rec(
         }
     }
 
-    for p in possibilities[k].iter() {
+    for p in &possibilities[k] {
         let new_map = merge_cmaps(&cmap, p);
         if let Some(res_map) = match_zones_rec(k + 1, possibilities, zones, new_map) {
             return Some(res_map);
@@ -580,7 +577,7 @@ pub fn match_zones_rec_max_k(
         }
     }
 
-    for p in possibilities[k].iter() {
+    for p in &possibilities[k] {
         let new_map = merge_cmaps(&cmap, p);
         match_zones_rec_max_k(k + 1, max_k, possibilities, zones, new_map, results);
     }
@@ -598,12 +595,11 @@ pub fn solution2(reader: BufReader<File>) -> usize {
 
     let mut zones;
     let mut possibilities;
-    let mut i = 0;
+
     loop {
-        //println!()("i: {i}");
         zones = Vec::new();
         let mut visited = cmap.clone_to_val(false);
-        for (i, j, c) in cmap.iter() {
+        for (i, j, c) in &cmap {
             if c == '.' && !visited[i][j] {
                 let mut zone = Vec::new();
                 find_zone_rec(&cmap, i, j, &mut visited, &mut zone);
@@ -632,7 +628,7 @@ pub fn solution2(reader: BufReader<File>) -> usize {
             .iter()
             .map(|x| zones[*x].clone())
             .collect::<Vec<Vec<(usize, usize)>>>();
-        possibilities.sort_by(|x, y| x.len().cmp(&y.len()));
+        possibilities.sort_by_key(|x| x.len());
 
         for cm in possibilities.iter().take_while(|x| x.len() == 1) {
             cmap = merge_cmaps(&cmap, &cm[0]);
@@ -642,7 +638,6 @@ pub fn solution2(reader: BufReader<File>) -> usize {
         } else {
             break;
         }
-        i += 1;
     }
 
     /*println!()(

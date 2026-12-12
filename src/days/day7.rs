@@ -48,25 +48,26 @@ pub fn solver(instructions: &mut HashMap<String, Reference>, to_solve: &String) 
     //println!("{instructions:?}");
     let inst = instructions
         .get(to_solve)
-        .expect(&format!("{to_solve} not found"))
+        .unwrap_or_else(|| panic!("{to_solve} not found"))
         .clone();
 
     match inst {
-        Absolute(x, y) => {
-            return (x, y);
-        }
+        Absolute(x, y) => (x, y),
         Relative(dx, dy, p) => {
             let (ox, oy) = solver(instructions, &p);
 
             instructions.insert(to_solve.clone(), Absolute(ox + dx, oy + dy));
-            return (ox + dx, oy + dy);
+            (ox + dx, oy + dy)
         }
         Between(p1, p2) => {
             let (x1, y1) = solver(instructions, &p1);
             let (x2, y2) = solver(instructions, &p2);
 
-            instructions.insert(to_solve.clone(), Absolute((x1 + x2) / 2, (y1 + y2) / 2));
-            return ((x1 + x2) / 2, (y1 + y2) / 2);
+            instructions.insert(
+                to_solve.clone(),
+                Absolute(i64::midpoint(x1, x2), i64::midpoint(y1, y2)),
+            );
+            (i64::midpoint(x1, x2), i64::midpoint(y1, y2))
         }
         Continuation(p1, p2) => {
             let (x1, y1) = solver(instructions, &p1);
@@ -76,7 +77,7 @@ pub fn solver(instructions: &mut HashMap<String, Reference>, to_solve: &String) 
                 to_solve.clone(),
                 Absolute(x1 + (x2 - x1) * 2, y1 + (y2 - y1) * 2),
             );
-            return (x1 + (x2 - x1) * 2, y1 + (y2 - y1) * 2);
+            (x1 + (x2 - x1) * 2, y1 + (y2 - y1) * 2)
         }
     }
 }
@@ -150,7 +151,7 @@ pub fn solver_2(
     //println!("{to_solve}, {calls:?}");
 
     if calls.contains(to_solve) {
-        if let Absolute(x, y) = instructions.get(to_solve).unwrap().get(0).unwrap() {
+        if let Absolute(x, y) = instructions.get(to_solve).unwrap().front().unwrap() {
             return Some((*x, *y));
         }
         return None;
@@ -172,7 +173,7 @@ pub fn solver_2(
             }
             Relative(dx, dy, p) => {
                 calls.push(to_solve.clone());
-                if let Some((ox, oy)) = solver_2(instructions, &p, calls, k + 1) {
+                if let Some((ox, oy)) = solver_2(instructions, p, calls, k + 1) {
                     let v_res = instructions.entry(to_solve.clone()).or_default();
                     if LOG {
                         println!("{to_solve} got value from Relative calculation {p}");
@@ -185,19 +186,19 @@ pub fn solver_2(
             }
             Between(p1, p2) => {
                 calls.push(to_solve.clone());
-                if let Some((x1, y1)) = solver_2(instructions, &p1, calls, k + 1) {
-                    if let Some((x2, y2)) = solver_2(instructions, &p2, calls, k + 1) {
+                if let Some((x1, y1)) = solver_2(instructions, p1, calls, k + 1) {
+                    if let Some((x2, y2)) = solver_2(instructions, p2, calls, k + 1) {
                         let v_res = instructions.entry(to_solve.clone()).or_default();
                         if LOG {
                             println!("{to_solve} got value from Between  calculation {p1} {p2}");
                         }
-                        v_res.push_front(Absolute((x1 + x2) / 2, (y1 + y2) / 2));
+                        v_res.push_front(Absolute(i64::midpoint(x1, x2), i64::midpoint(y1, y2)));
                         calls.pop();
-                        return Some(((x1 + x2) / 2, (y1 + y2) / 2));
+                        return Some((i64::midpoint(x1, x2), i64::midpoint(y1, y2)));
                     }
                 }
-                let insts_p1 = get_references_copy(instructions, &p1);
-                let insts_p2 = get_references_copy(instructions, &p2);
+                let insts_p1 = get_references_copy(instructions, p1);
+                let insts_p2 = get_references_copy(instructions, p2);
                 for inst_p1 in &insts_p1 {
                     if let Continuation(a, b) = inst_p1 {
                         if a != to_solve && b != to_solve {
@@ -230,7 +231,7 @@ pub fn solver_2(
                         for inst_p2 in &insts_p2 {
                             if let Relative(dx2, dy2, p4) = inst_p2 {
                                 if dx1 == dx2 && dy1 == dy2 && p3 != p4 {
-                                    let insts_p3 = get_references_copy(instructions, &p3);
+                                    let insts_p3 = get_references_copy(instructions, p3);
                                     for inst_p3 in &insts_p3 {
                                         if let Continuation(p5, p6) = inst_p3 {
                                             /*println!(
@@ -315,12 +316,12 @@ pub fn solver_2(
                 calls.push(to_solve.clone());
                 if to_solve == "BHKT" {
                     println!("BHKT: {p1} {p2}");
-                    println!("{:?} {calls:?}", solver_2(instructions, &p1, calls, k + 1))
+                    println!("{:?} {calls:?}", solver_2(instructions, p1, calls, k + 1));
                 }
 
-                if let Some((x1, y1)) = solver_2(instructions, &p1, calls, k + 1) {
-                    println!("BHKT: {p1} p {p2}",);
-                    if let Some((x2, y2)) = solver_2(instructions, &p2, calls, k + 1) {
+                if let Some((x1, y1)) = solver_2(instructions, p1, calls, k + 1) {
+                    println!("BHKT: {p1} p {p2}");
+                    if let Some((x2, y2)) = solver_2(instructions, p2, calls, k + 1) {
                         {
                             println!("BHKT: {p1} p {p2} p");
                             let v_res = instructions.entry(to_solve.clone()).or_default();
@@ -339,7 +340,7 @@ pub fn solver_2(
                 for inst2 in relevant_instructions.iter().skip(inst_i) {
                     if let Continuation(p3, p4) = inst2 {
                         if (p3 == p1 && p4 != p2) || (p3 == p2 && p4 != p1) {
-                            if let Some((x4, y4)) = solver_2(instructions, &p4, calls, k + 1) {
+                            if let Some((x4, y4)) = solver_2(instructions, p4, calls, k + 1) {
                                 let v_res = instructions.entry(to_solve.clone()).or_default();
                                 if LOG {
                                     println!(
@@ -351,7 +352,7 @@ pub fn solver_2(
                                 return Some((x4, y4));
                             }
                         } else if (p4 == p1 && p3 != p2) || (p4 == p2 && p3 != p1) {
-                            if let Some((x3, y3)) = solver_2(instructions, &p3, calls, k + 1) {
+                            if let Some((x3, y3)) = solver_2(instructions, p3, calls, k + 1) {
                                 let v_res = instructions.entry(to_solve.clone()).or_default();
                                 if LOG {
                                     println!(
@@ -370,7 +371,7 @@ pub fn solver_2(
                 for inst_p1 in &insts_p1 {
                     if let Continuation(p3, p4) = inst_p1 {
                         if p3 == p2 && p4 != to_solve {
-                            if let Some((x4, y4)) = solver_2(instructions, &p4, calls, k + 1) {
+                            if let Some((x4, y4)) = solver_2(instructions, p4, calls, k + 1) {
                                 let v_res = instructions.entry(to_solve.clone()).or_default();
                                 if LOG {
                                     println!(
@@ -382,7 +383,7 @@ pub fn solver_2(
                                 return Some((x4, y4));
                             }
                         } else if p4 == p2 && p1 != to_solve {
-                            if let Some((x3, y3)) = solver_2(instructions, &p3, calls, k + 1) {
+                            if let Some((x3, y3)) = solver_2(instructions, p3, calls, k + 1) {
                                 let v_res = instructions.entry(to_solve.clone()).or_default();
                                 if LOG {
                                     println!(
@@ -440,7 +441,7 @@ pub fn solution2(reader: BufReader<File>) -> (i64, i64) {
 
     keys.sort();
 
-    for key in keys.iter() {
+    for key in &keys {
         solver_2(&mut instructions, key, &mut commands, 0);
     }
 
@@ -505,17 +506,12 @@ pub fn solution2(reader: BufReader<File>) -> (i64, i64) {
                             related = true;
                         }
                     }
-                    Between(k3, k4) => {
+                    Between(k3, k4) | Continuation(k3, k4) => {
                         if k3 == k1 || k4 == k1 {
                             related = true;
                         }
                     }
-                    Continuation(k3, k4) => {
-                        if k3 == k1 || k4 == k1 {
-                            related = true;
-                        }
-                    }
-                    _ => {}
+                    Absolute(_, _) => {}
                 }
             }
 
@@ -525,7 +521,7 @@ pub fn solution2(reader: BufReader<File>) -> (i64, i64) {
         }
     }
 
-    for (i, k1) in keys.iter().enumerate() {
+    /*for (i, k1) in keys.iter().enumerate() {
         println!(
             "{i} {k1} {}",
             if instructions
@@ -538,9 +534,9 @@ pub fn solution2(reader: BufReader<File>) -> (i64, i64) {
             } else {
                 0
             }
-        )
+        );
     }
-    /*
+
     for (i, k1) in keys.iter().enumerate() {
         let k_n = get_non_replaced(&replacements, k1);
         let val = instructions

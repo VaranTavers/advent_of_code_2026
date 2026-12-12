@@ -47,7 +47,7 @@ pub fn read_rooms(reader: BufReader<File>) -> Vec<(char, CharMap, CharMap)> {
         }
         if room.is_none() {
             let split = line.split('"').collect::<Vec<&str>>();
-            room = Some(split[1].chars().nth(0).unwrap());
+            room = Some(split[1].chars().next().unwrap());
         } else {
             buffer.push(line);
         }
@@ -152,7 +152,7 @@ pub fn shortest_routes_from_pos(
             if let Some((new_i, new_j)) = d.move_to((i, j))
                 && let Some(c) = cmap.get((new_i, new_j))
             {
-                if dists[&(c, k.max(1) - 1)].len() > 0 {
+                if !dists[&(c, k.max(1) - 1)].is_empty() {
                     /*println!(
                         "OPTIONS: ({:?}, {:?}, {:?}, {:?}, {:?}) {:?}",
                         cmap.get((i, j)).unwrap(),
@@ -233,15 +233,15 @@ pub fn shortest_routes_from_pos(
                         if d.to_index() >= dir_from.to_index() {
                             res.push(RouteDistSlot {
                                 dist: rds.dist + dist,
-                                to_slot: if init_slot.is_none() {
+                                to_slot: if let Some(init_slot) = init_slot {
+                                    e_row * current_slots + init_slot
+                                } else {
                                     e_row * current_slots + rds.from_slot
-                                } else {
-                                    e_row * current_slots + init_slot.unwrap()
                                 },
-                                from_slot: if init_slot.is_none() {
-                                    s_row * current_slots + rds.from_slot
+                                from_slot: if let Some(init_slot) = init_slot {
+                                    s_row * current_slots + init_slot
                                 } else {
-                                    s_row * current_slots + init_slot.unwrap()
+                                    s_row * current_slots + rds.from_slot
                                 },
                                 to_dir: d,
                             });

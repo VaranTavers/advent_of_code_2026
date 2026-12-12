@@ -15,16 +15,20 @@ pub fn read_input(mut reader: BufReader<File>) -> (String, usize, usize) {
     reader.read_line(&mut len).unwrap();
 
     (
-        seed.split(' ').last().unwrap().replace('\n', "").to_owned(),
+        seed.split(' ')
+            .next_back()
+            .unwrap()
+            .replace('\n', "")
+            .clone(),
         start
             .split(' ')
-            .last()
+            .next_back()
             .unwrap()
             .replace('\n', "")
             .parse::<usize>()
             .unwrap(),
         len.split(' ')
-            .last()
+            .next_back()
             .unwrap()
             .replace('\n', "")
             .parse::<usize>()
@@ -48,7 +52,7 @@ pub fn solution(mut reader: BufReader<File>) -> String {
             .rev()
             .collect::<String>();
 
-        new = new + &new_new;
+        new.push_str(&new_new);
         i += 1;
         //println!("{new}");
     }
@@ -62,14 +66,14 @@ pub fn rec(seed: &str, index: usize) -> char {
     }
 
     let last_step_needed =
-        ((-1.0 + (1.0 + 8.0 * (index - seed.len()) as f64).sqrt()) / 2.0).ceil() as usize;
+        (f64::midpoint(-1.0, (1.0 + 8.0 * (index - seed.len()) as f64).sqrt())).ceil() as usize;
 
     let last_index_after_step = seed.len() + ((last_step_needed * (last_step_needed + 1)) / 2);
 
-    return rec(
+    rec(
         seed,
         last_step_needed - 1 + last_index_after_step + 1 - index,
-    );
+    )
 }
 
 pub fn solution2(mut reader: BufReader<File>) -> String {

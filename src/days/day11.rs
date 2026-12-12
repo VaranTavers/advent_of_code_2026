@@ -27,7 +27,7 @@ pub fn read_commands(reader: BufReader<File>) -> Vec<Command> {
     for line in reader.lines().map_while(Result::ok) {
         let split = line.split(' ').collect::<Vec<&str>>();
 
-        let ctype = split[3].chars().nth(0).unwrap();
+        let ctype = split[3].chars().next().unwrap();
 
         res.push(Command {
             value: if ctype == '-' {
@@ -70,7 +70,7 @@ pub fn run_commands(commands: &Vec<Command>, mut acc: i64) -> i64 {
         if command.ctpye == '-' {
             acc = command.value - acc;
         } else {
-            acc = command.value + acc;
+            acc += command.value;
         }
     }
 
@@ -91,11 +91,11 @@ pub enum ReverseCommandResult {
 
 impl Interval {
     pub fn get_length(&self) -> i64 {
-        return self.end - self.start + 1;
+        self.end - self.start + 1
     }
 
     pub fn intersects_or_neighbor(&self, other: &Interval) -> bool {
-        return !(other.end + 1 < self.start || other.start - 1 > self.end);
+        !(other.end + 1 < self.start || other.start - 1 > self.end)
     }
 
     pub fn combine_intersect_or_neighbor(&self, other: &Interval) -> Interval {
@@ -201,7 +201,7 @@ pub fn solution(reader: BufReader<File>) -> i64 {
     run_commands(&commands, 2026)
 }
 
-pub fn run_command_backwards(ints: Vec<Interval>, command: &Command) -> Vec<Interval> {
+pub fn run_command_backwards(ints: &[Interval], command: &Command) -> Vec<Interval> {
     let mut res = Vec::new();
 
     if command.ctpye == '-' {
@@ -218,7 +218,7 @@ pub fn run_command_backwards(ints: Vec<Interval>, command: &Command) -> Vec<Inte
             }
         }
     } else {
-        for inter in ints.iter() {
+        for inter in ints {
             match inter.apply_reverse_command(command) {
                 ReverseCommandResult::Single(new_int) => {
                     insert_into_interval_vec(&mut res, new_int);
@@ -237,15 +237,13 @@ pub fn run_command_backwards(ints: Vec<Interval>, command: &Command) -> Vec<Inte
 
 pub fn solution2(reader: BufReader<File>) -> i64 {
     let commands = read_commands(reader);
-    let mut res: Vec<Interval> = Vec::new();
-
-    res.push(Interval {
+    let mut res: Vec<Interval> = vec![Interval {
         start: 2026,
         end: 2026,
-    });
+    }];
 
     for (_i, c) in commands.iter().enumerate().rev() {
-        res = run_command_backwards(res, c);
+        res = run_command_backwards(&res, c);
 
         // println!("{i}, {c:?} {} {res:?}", res.len());
         /*if i % 5 == 0 {
@@ -255,6 +253,6 @@ pub fn solution2(reader: BufReader<File>) -> i64 {
         }*/
     }
 
-    res.iter().map(|i| i.get_length()).sum()
+    res.iter().map(Interval::get_length).sum()
     //(2 as u128).pow(commands.iter().filter(|x| x.cond.is_some()).count() as u32)
 }
